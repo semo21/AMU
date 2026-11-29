@@ -12,6 +12,7 @@
 class USaveManagerSubsystem;
 class UGlobalProgressSettings;
 class UGlobalEconomySubsystem;
+class ULevelRegistrySubsystem;
 
 /**
  * 
@@ -38,12 +39,21 @@ private:
 
 	UPROPERTY()
 	FGlobalProgressSnapshot GlobalProgressSnapshot;
+
 	UPROPERTY()
 	TObjectPtr<USaveManagerSubsystem> SaveManagerRef;
+
 	UPROPERTY()
 	TObjectPtr<UGlobalEconomySubsystem> GlobalEconomyRef;
+
+	UPROPERTY()
+	TObjectPtr<ULevelRegistrySubsystem> LevelRegistryRef;
+
 	UPROPERTY(Config)
 	TSoftObjectPtr<UGlobalProgressSettings> GlobalProgressSettingsAsset;
+
 	UPROPERTY(Transient)
 	TObjectPtr<UGlobalProgressSettings> GlobalProgressSettings;
+
+;
 };
