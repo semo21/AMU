@@ -5,9 +5,9 @@
 #include "Gameplay/Character/MyCharacter.h"
 #include "Gameplay/Player/MyPlayerControllerBase.h"
 #include "Systems/Progress/GlobalProgressSubsystem.h"
+#include "Systems/Level/LevelTravelSubsystem.h"
 
 #include "Components/BoxComponent.h"
-#include "Kismet/GameplayStatics.h"
 // Sets default values
 APortal::APortal()
 {
@@ -55,10 +55,12 @@ void APortal::OnBoxEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* 
 	}
 }
 
-void APortal::Interact(AMyPlayerControllerBase* Interactor) {
+void APortal::Interact(AMyPlayerControllerBase* Interactor) {	
 	auto* GlobalProgress = GetGameInstance()->GetSubsystem<UGlobalProgressSubsystem>();
 	if (GlobalProgress->IsLevelUnlocked(TargetLevelTag)) {
-		UGameplayStatics::OpenLevel(this, TargetLevelName);
+		ULevelTravelSubsystem* LevelTravelSubsystem = GetGameInstance()->GetSubsystem<ULevelTravelSubsystem>();
+
+		LevelTravelSubsystem->TravelToLevel(TargetLevelTag);
 		return;
 	}
 	Interactor->RequestLevelUnlock(TargetLevelTag);
