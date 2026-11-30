@@ -9,6 +9,8 @@
 #include "GameplayTagContainer.h"
 #include "LobbyUISubsystem.generated.h"
 
+class UGlobalEconomySubsystem;
+class UGlobalProgressSubsystem;
 class ULobbyHUDRootWidget;
 class ULobbyUnlockConfirmWidget;
 class ULobbyUISettings;
@@ -23,6 +25,7 @@ class LOBBY_API ULobbyUISubsystem : public UMyWorldSubsystemBase
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
+
 	void InitializeHUD();
 	void ShowUnlockConfirm(const FGameplayTag& LevelTag);
 
@@ -41,9 +44,16 @@ private:
 	TSoftObjectPtr<ULobbyUISettings> UISettingsAsset;
 	UPROPERTY(Transient)
 	TObjectPtr<ULobbyUISettings> UISettings;
+
+	UPROPERTY()
+	TObjectPtr<UGlobalEconomySubsystem> GlobalEconomySubsystemRef;
+	UPROPERTY()
+	TObjectPtr<UGlobalProgressSubsystem> GlobalProgressSubsystemRef;
+
 	UPROPERTY()
 	TObjectPtr<ULobbyHUDRootWidget> LobbyRoot;
 	UPROPERTY()
 	TObjectPtr<ULobbyUnlockConfirmWidget> UnlockConfirmWidget;
+
 	FGameplayTag PendingUnlockLevel;
 };

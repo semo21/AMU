@@ -16,7 +16,6 @@
 #include "Engine/GameInstance.h"
 
 
-
 void ULobbyUISubsystem::Initialize(FSubsystemCollectionBase& Collection) {
 	Super::Initialize(Collection);
 
@@ -27,11 +26,9 @@ void ULobbyUISubsystem::Initialize(FSubsystemCollectionBase& Collection) {
 }
 
 void ULobbyUISubsystem::Deinitialize() {
-	if (UGameInstance* GI = GetWorld()->GetGameInstance()) {
-		if (auto* GlobalEco = GI->GetSubsystem<UGlobalEconomySubsystem>()) {
-			GlobalEco->OnGlobalEconomyChanged.RemoveDynamic(this, &ULobbyUISubsystem::HandleGlobalEconomyChanged);
-		}
-	}
+	if (GlobalEconomySubsystemRef) {
+		GlobalEconomySubsystemRef->OnGlobalEconomyChanged.RemoveDynamic(this, &ULobbyUISubsystem::HandleGlobalEconomyChanged);
+	}	
 
 	Super::Deinitialize();
 }
@@ -44,16 +41,17 @@ void ULobbyUISubsystem::InitializeHUD() {
 	UGameInstance* GI = GetWorld()->GetGameInstance();
 
 	auto* GlobalUI = GI->GetSubsystem<UGlobalUISubsystem>();
-	if (!ensure(GlobalUI)) return;
+	checkf(GlobalUI, TEXT("ULobbyUISubsystem::InitializeHUD / GlobalUI is not loaded"));
 
-	LobbyRoot = Cast<ULobbyHUDRootWidget>(GlobalUI->GetCurrentRootWidget());
-	if (!ensure(LobbyRoot)) return;
+	GlobalEconomySubsystemRef = GI->GetSubsystem<UGlobalEconomySubsystem>();
+	checkf(GlobalEconomySubsystemRef, TEXT("ULobbyUISubsystem::InitializeHUD / GlobalEconomySubsystemRef is not loaded"));
+	
+	GlobalProgressSubsystemRef = GI->GetSubsystem<UGlobalProgressSubsystem>();
+	checkf(GlobalProgressSubsystemRef, TEXT("ULobbyUISubsystem::InitializeHUD / GlobalProgressSubsystemRef is not loaded"));
 
-	auto* GlobalEco = GI->GetSubsystem<UGlobalEconomySubsystem>();
-	if (!ensure(GlobalEco)) return;
-
-	LobbyRoot->SetGlobalCurrency(GlobalEco->GetSnapshot().GlobalCurrency);
-	GlobalEco->OnGlobalEconomyChanged.AddDynamic(this, &ULobbyUISubsystem::HandleGlobalEconomyChanged);
+	LobbyRoot = CastChecked<ULobbyHUDRootWidget>(GlobalUI->GetCurrentRootWidget());
+	LobbyRoot->SetGlobalCurrency(GlobalEconomySubsystemRef->GetSnapshot().GlobalCurrency);
+	GlobalEconomySubsystemRef->OnGlobalEconomyChanged.AddDynamic(this, &ULobbyUISubsystem::HandleGlobalEconomyChanged);
 }
 
 void ULobbyUISubsystem::HandleGlobalEconomyChanged(const FGlobalEconomySnapshot& Snapshot) {
@@ -61,12 +59,8 @@ void ULobbyUISubsystem::HandleGlobalEconomyChanged(const FGlobalEconomySnapshot&
 }
 
 void ULobbyUISubsystem::ShowUnlockConfirm(const FGameplayTag& LevelTag) {
-	UGameInstance* GI = GetWorld()->GetGameInstance();
-	auto* GlobalProgress = GI->GetSubsystem<UGlobalProgressSubsystem>();
-	auto* GlobalEco = GI->GetSubsystem<UGlobalEconomySubsystem>();
-
 	double Price = 0.0;
-	if (!GlobalProgress->GetUnlockPrice(LevelTag, Price)) {
+	if (!GlobalProgressSubsystemRef->GetUnlockPrice(LevelTag, Price)) {
 		UE_LOG(LogTemp, Warning, TEXT("ULobbyUISubsystem::ShowUnlockConfirm / %s has no unlock price"), *LevelTag.ToString());
 		return;
 	}
@@ -79,14 +73,12 @@ void ULobbyUISubsystem::ShowUnlockConfirm(const FGameplayTag& LevelTag) {
 
 	const FText* LevelName = UISettings->LevelDisplayNames.Find(LevelTag);
 	PendingUnlockLevel = LevelTag;
-	UnlockConfirmWidget->SetUnlockInfo(LevelName ? *LevelName : FText::FromString(LevelTag.ToString()), Price, GlobalEco->GetSnapshot().GlobalCurrency);
+	UnlockConfirmWidget->SetUnlockInfo(LevelName ? *LevelName : FText::FromString(LevelTag.ToString()), Price, GlobalEconomySubsystemRef->GetSnapshot().GlobalCurrency);
 	LobbyRoot->ShowModal(UnlockConfirmWidget);
 }
 
 void ULobbyUISubsystem::HandleUnlockConfirmed() {
-	auto* GlobalProgress = GetWorld()->GetGameInstance()->GetSubsystem<UGlobalProgressSubsystem>();
-
-	GlobalProgress->TryUnlockLevel(PendingUnlockLevel);
+	GlobalProgressSubsystemRef->TryUnlockLevel(PendingUnlockLevel);
 	LobbyRoot->ClearModal();
 }
 
