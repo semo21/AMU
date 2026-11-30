@@ -11,6 +11,7 @@
 
 class UGlobalEconomySubsystem;
 class UGlobalProgressSubsystem;
+class ULevelRegistrySubsystem;
 class ULobbyHUDRootWidget;
 class ULobbyUnlockConfirmWidget;
 class ULobbyUISettings;
@@ -49,6 +50,8 @@ private:
 	TObjectPtr<UGlobalEconomySubsystem> GlobalEconomySubsystemRef;
 	UPROPERTY()
 	TObjectPtr<UGlobalProgressSubsystem> GlobalProgressSubsystemRef;
+	UPROPERTY()
+	TObjectPtr<ULevelRegistrySubsystem> LevelRegistrySubsystemRef;
 
 	UPROPERTY()
 	TObjectPtr<ULobbyHUDRootWidget> LobbyRoot;

@@ -7,6 +7,8 @@
 
 #include "Systems/Economy/GlobalEconomySubsystem.h"
 #include "Systems/Progress/GlobalProgressSubsystem.h"
+#include "Systems/Level/LevelRegistrySubsystem.h"
+#include "Systems/Level/Data/LevelDefinition.h"
 #include "Systems/UI/GlobalUISubsystem.h"
 #include "Systems/UI/Widgets/Root/LobbyHUDRootWidget.h"
 #include "Systems/UI/Widgets/Modal/LobbyUnlockConfirmWidget.h"
@@ -49,6 +51,9 @@ void ULobbyUISubsystem::InitializeHUD() {
 	GlobalProgressSubsystemRef = GI->GetSubsystem<UGlobalProgressSubsystem>();
 	checkf(GlobalProgressSubsystemRef, TEXT("ULobbyUISubsystem::InitializeHUD / GlobalProgressSubsystemRef is not loaded"));
 
+	LevelRegistrySubsystemRef = GI->GetSubsystem<ULevelRegistrySubsystem>();
+	checkf(LevelRegistrySubsystemRef, TEXT("ULobbyUISubsystem::InitializeHUD / LevelRegistrySubsystemRef is not loaded"));
+
 	LobbyRoot = CastChecked<ULobbyHUDRootWidget>(GlobalUI->GetCurrentRootWidget());
 	LobbyRoot->SetGlobalCurrency(GlobalEconomySubsystemRef->GetSnapshot().GlobalCurrency);
 	GlobalEconomySubsystemRef->OnGlobalEconomyChanged.AddDynamic(this, &ULobbyUISubsystem::HandleGlobalEconomyChanged);
@@ -59,9 +64,9 @@ void ULobbyUISubsystem::HandleGlobalEconomyChanged(const FGlobalEconomySnapshot&
 }
 
 void ULobbyUISubsystem::ShowUnlockConfirm(const FGameplayTag& LevelTag) {
-	double Price = 0.0;
-	if (!GlobalProgressSubsystemRef->GetUnlockPrice(LevelTag, Price)) {
-		UE_LOG(LogTemp, Warning, TEXT("ULobbyUISubsystem::ShowUnlockConfirm / %s has no unlock price"), *LevelTag.ToString());
+	const ULevelDefinition* Definition = LevelRegistrySubsystemRef->FindLevelDefinition(LevelTag);
+	if (!Definition) {
+		UE_LOG(LogTemp, Warning, TEXT("ULobbyUISubsystem::ShowUnlockConfirm / %s is not registered in LevelRegistry"), *LevelTag.ToString());
 		return;
 	}
 
@@ -71,9 +76,8 @@ void ULobbyUISubsystem::ShowUnlockConfirm(const FGameplayTag& LevelTag) {
 		UnlockConfirmWidget->OnCancelled.AddDynamic(this, &ULobbyUISubsystem::HandleUnlockCancelled);
 	}
 
-	const FText* LevelName = UISettings->LevelDisplayNames.Find(LevelTag);
 	PendingUnlockLevel = LevelTag;
-	UnlockConfirmWidget->SetUnlockInfo(LevelName ? *LevelName : FText::FromString(LevelTag.ToString()), Price, GlobalEconomySubsystemRef->GetSnapshot().GlobalCurrency);
+	UnlockConfirmWidget->SetUnlockInfo(Definition->LevelDisplayName, Definition->UnlockPrice, GlobalEconomySubsystemRef->GetSnapshot().GlobalCurrency);
 	LobbyRoot->ShowModal(UnlockConfirmWidget);
 }
 
