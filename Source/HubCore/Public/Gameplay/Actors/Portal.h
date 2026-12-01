@@ -51,10 +51,6 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Portal", meta=(AllowPrivateAccess="true"))
 	TObjectPtr<UBoxComponent> InteractionBox;
-
-	UPROPERTY(EditAnywhere, Category="Portal")
-	FName TargetLevelName;
-
 	UPROPERTY(EditAnywhere, Category="Portal")
 	FGameplayTag TargetLevelTag;
 };

@@ -12,6 +12,7 @@
 class USaveManagerSubsystem;
 class UGlobalProgressSettings;
 class UGlobalEconomySubsystem;
+class ULevelRegistrySubsystem;
 
 /**
  * 
@@ -29,21 +30,28 @@ public:
 	bool IsLevelUnlocked(const FGameplayTag& LevelTag) const;
 	UFUNCTION(BlueprintCallable, Category = "Progress")
 	bool TryUnlockLevel(const FGameplayTag& LevelTag);
-	UFUNCTION(BlueprintPure, Category="Progress")
-	bool GetUnlockPrice(const FGameplayTag& LevelTag, double& OutPrice) const;
+
 	const FGlobalProgressSnapshot& GetSnapshot() const { return GlobalProgressSnapshot; }
 
 private:
+	bool GetUnlockPrice(const FGameplayTag& LevelTag, double& OutPrice) const;
 	void UnlockLevel(const FGameplayTag& LevelTag);
 
 	UPROPERTY()
 	FGlobalProgressSnapshot GlobalProgressSnapshot;
+
 	UPROPERTY()
 	TObjectPtr<USaveManagerSubsystem> SaveManagerRef;
+
 	UPROPERTY()
 	TObjectPtr<UGlobalEconomySubsystem> GlobalEconomyRef;
+
+	UPROPERTY()
+	TObjectPtr<ULevelRegistrySubsystem> LevelRegistryRef;
+
 	UPROPERTY(Config)
 	TSoftObjectPtr<UGlobalProgressSettings> GlobalProgressSettingsAsset;
+
 	UPROPERTY(Transient)
 	TObjectPtr<UGlobalProgressSettings> GlobalProgressSettings;
 };

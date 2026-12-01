@@ -18,7 +18,4 @@ class HUBCORE_API UGlobalProgressSettings : public UPrimaryDataAsset
 public:
 	UPROPERTY(EditDefaultsOnly, Category = "Unlock", meta = (Categories = "Level"))
 	FGameplayTagContainer InitialUnlockedLevel;
-
-	UPROPERTY(EditDefaultsOnly, Category = "Unlock", meta = (Categories = "Level"))
-	TMap<FGameplayTag, double> UnlockPrices;
 };

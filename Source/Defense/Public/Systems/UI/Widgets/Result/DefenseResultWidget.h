@@ -24,10 +24,7 @@ public:
 
 protected:
 	virtual void NativeOnInitialized() override;
-
-	UPROPERTY(EditDefaultsOnly, Category="Navigation")
-	FName LobbyLevelName;
-
+	
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> Txt_Result;
 
@@ -36,6 +33,5 @@ protected:
 
 private:
 	UFUNCTION()
-	void HandleLobbyButtonClicked();
-	
+	void HandleLobbyButtonClicked();	
 };
