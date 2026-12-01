@@ -12,6 +12,7 @@ public class Defense : ModuleRules
             "CoreUObject",
             "Engine",
             "UMG",
+            "GameplayTags",
             "HubCore"
         });
 
