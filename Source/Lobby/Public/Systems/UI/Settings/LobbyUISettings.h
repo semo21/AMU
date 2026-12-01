@@ -4,7 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
-#include "GameplayTagContainer.h"
 #include "LobbyUISettings.generated.h"
 
 class ULobbyUnlockConfirmWidget;
@@ -19,6 +18,4 @@ class LOBBY_API ULobbyUISettings : public UPrimaryDataAsset
 public:
 	UPROPERTY(EditDefaultsOnly, Category="UI")
 	TSubclassOf<ULobbyUnlockConfirmWidget> UnlockConfirmWidgetClass;
-	UPROPERTY(EditDefaultsOnly, Category="UI", meta=(Categories="Level"))
-	TMap<FGameplayTag, FText> LevelDisplayNames;
 };

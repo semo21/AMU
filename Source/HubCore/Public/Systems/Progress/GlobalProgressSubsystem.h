@@ -30,6 +30,7 @@ public:
 	bool IsLevelUnlocked(const FGameplayTag& LevelTag) const;
 	UFUNCTION(BlueprintCallable, Category = "Progress")
 	bool TryUnlockLevel(const FGameplayTag& LevelTag);
+
 	const FGlobalProgressSnapshot& GetSnapshot() const { return GlobalProgressSnapshot; }
 
 private:
@@ -53,6 +54,4 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UGlobalProgressSettings> GlobalProgressSettings;
-
-;
 };
