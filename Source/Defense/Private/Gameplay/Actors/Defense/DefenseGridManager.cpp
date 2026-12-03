@@ -2,8 +2,10 @@
 
 
 #include "Gameplay/Actors/Defense/DefenseGridManager.h"
+
 #include "Gameplay/Actors/Defense/DefenseTowerBase.h"
 #include "Gameplay/Actors/Defense/DefenseEnemyBase.h"
+#include "Systems/Economy/DefenseEconomySubsystem.h"
 
 #include "Algo/Reverse.h"
 #include "EngineUtils.h"
@@ -64,8 +66,7 @@ bool ADefenseGridManager::CanPlaceTower(int32 TileIndex) const {
 	if (TileIndex == SpawnTileIndex || TileIndex == GoalTileIndex) return false;
 
 	const TArray<bool> Reachable = GetReachableTiles(GoalTileIndex, TileIndex);
-	if (!Reachable.IsValidIndex(SpawnTileIndex) || !Reachable[SpawnTileIndex]) return false;
-	
+	if (!Reachable.IsValidIndex(SpawnTileIndex) || !Reachable[SpawnTileIndex]) return false;	
 
 	for (TActorIterator<ADefenseEnemyBase> It(GetWorld()); It; ++It) {
 		const int32 TargetTile = It->GetTargetTileIndex();
@@ -75,8 +76,6 @@ bool ADefenseGridManager::CanPlaceTower(int32 TileIndex) const {
 		if (TargetTile != INDEX_NONE && !Reachable[TargetTile]) return false;
 	}
 
-
-
 	return true;
 }
 
@@ -85,6 +84,14 @@ bool ADefenseGridManager::PlaceTower(int32 TileIndex, TSubclassOf<ADefenseTowerB
 
 	UWorld* World = GetWorld();
 	if (!World) return false;
+
+	UDefenseEconomySubsystem* DefenseEconomy = World->GetSubsystem<UDefenseEconomySubsystem>();
+	checkf(DefenseEconomy, TEXT("ADefenseGridManager::PlaceTower / No DefenseEconomySubsystem in this world. Is the GridManager placed in a Defense level?"));
+
+	const double BuildCost = TowerClass->GetDefaultObject<ADefenseTowerBase>()->GetBuildCost();
+	if (!DefenseEconomy->TrySpendCurrency(BuildCost)) {
+		return false;
+	}
 
 	const FVector SpawnLocation = TileIndexToWorld(TileIndex);
 

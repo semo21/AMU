@@ -19,6 +19,8 @@ public:
 	// Sets default values for this actor's properties
 	ADefenseTowerBase();
 
+	double GetBuildCost() const { return BuildCost; }
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Attack();
@@ -26,16 +28,16 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, Category = "Tower")
 	TObjectPtr<USceneComponent> Root;
-
 	UPROPERTY(VisibleAnywhere, Category = "Tower")
 	TObjectPtr<UStaticMeshComponent> Body;
 
-	UPROPERTY(EditAnywhere, Category = "Tower")
-	float Range = 250.0f;
+	UPROPERTY(EditDefaultsOnly, Category = "Tower", meta=(ClampMin="0"))
+	double BuildCost = 100.0;
 
 	UPROPERTY(EditAnywhere, Category = "Tower")
-	float Damage = 25.0f;
-	
+	float Range = 250.0f;
+	UPROPERTY(EditAnywhere, Category = "Tower")
+	float Damage = 25.0f;	
 	UPROPERTY(EditAnywhere, Category = "Tower")
 	float AttackInterval = 1.0f;
 

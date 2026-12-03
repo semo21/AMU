@@ -50,7 +50,7 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category="Grid")
 	int32 GridHeight = 10;
-
+	
 	UPROPERTY(EditAnywhere, Category="Grid")
 	float TileSize = 100.0f;
 
