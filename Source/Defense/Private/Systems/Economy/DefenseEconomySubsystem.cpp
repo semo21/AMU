@@ -2,14 +2,18 @@
 
 
 #include "Systems/Economy/DefenseEconomySubsystem.h"
+
 #include "Gameplay/GameMode/DefenseGameMode.h"
 #include "Systems/Economy/Settings/DefenseEconomySettings.h"
+
 
 void UDefenseEconomySubsystem::Initialize(FSubsystemCollectionBase& Collection) {
 	Super::Initialize(Collection);
 	
 	DefenseEconomySettings = DefenseEconomySettingsAsset.LoadSynchronous();
-	UE_LOG(LogTemp, Log, TEXT("UDefenseEconomySubsystem::Initialize / EconomySettings: %s"), DefenseEconomySettings ? TEXT("Loaded") : TEXT("Null"));
+	checkf(DefenseEconomySettings, TEXT("UDefenseEconomySubsystem::Initialize / DefenseEconomySettings is not loaded"));
+
+	DefenseEconomySnapshot.Currency = DefenseEconomySettings->StartingCurrency;
 }
 
 TSubclassOf<AGameModeBase> UDefenseEconomySubsystem::GetRequiredGameModeClass() const {
@@ -19,10 +23,25 @@ TSubclassOf<AGameModeBase> UDefenseEconomySubsystem::GetRequiredGameModeClass() 
 double UDefenseEconomySubsystem::CalculateSettlementReward(EDefenseMatchState Result) const {
 	switch (Result) {
 	case EDefenseMatchState::Victory:
-		return DefenseEconomySettings ? DefenseEconomySettings->VictoryReward : 0.0;
+		return DefenseEconomySettings->VictoryReward;
 	case EDefenseMatchState::Defeat:
-		return DefenseEconomySettings ? DefenseEconomySettings->DefeatReward : 0.0;
+		return DefenseEconomySettings->DefeatReward;
 	default:
 		return 0.0;
 	}
+}
+
+void UDefenseEconomySubsystem::AddCurrency(double Amount) {
+	DefenseEconomySnapshot.Currency += Amount;
+	OnDefenseEconomyChanged.Broadcast(DefenseEconomySnapshot);
+}
+
+bool UDefenseEconomySubsystem::TrySpendCurrency(double Amount) {
+	if (DefenseEconomySnapshot.Currency < Amount) {
+		UE_LOG(LogTemp, Warning, TEXT("UDefenseEconomySubsystem::TrySpendCurrency / Need more currency"));
+		return false;
+	}
+	DefenseEconomySnapshot.Currency -= Amount;
+	OnDefenseEconomyChanged.Broadcast(DefenseEconomySnapshot);
+	return true;
 }
