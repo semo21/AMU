@@ -5,6 +5,7 @@
 
 #include "Gameplay/GameMode/DefenseGameMode.h"
 #include "Systems/Economy/Settings/DefenseEconomySettings.h"
+#include "Gameplay/Actors/Defense/DefenseEnemyBase.h"
 
 
 void UDefenseEconomySubsystem::Initialize(FSubsystemCollectionBase& Collection) {
@@ -44,4 +45,8 @@ bool UDefenseEconomySubsystem::TrySpendCurrency(double Amount) {
 	DefenseEconomySnapshot.Currency -= Amount;
 	OnDefenseEconomyChanged.Broadcast(DefenseEconomySnapshot);
 	return true;
+}
+
+void UDefenseEconomySubsystem::GrantKillReward(const ADefenseEnemyBase* Enemy) {	
+	AddCurrency(Enemy->GetKillReward());
 }

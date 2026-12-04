@@ -11,6 +11,7 @@
 #include "DefenseEconomySubsystem.generated.h"
 
 class UDefenseEconomySettings;
+class ADefenseEnemyBase;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDefenseEconomyChanged, const FDefenseEconomySnapshot&, Snapshot);
 /**
@@ -31,6 +32,7 @@ public:
 	double CalculateSettlementReward(EDefenseMatchState Result) const;
 	void AddCurrency(double Amount);	
 	bool TrySpendCurrency(double Amount);
+	void GrantKillReward(const ADefenseEnemyBase* Enemy);
 
 	UPROPERTY(BlueprintAssignable, Category="Economy|Defense")
 	FOnDefenseEconomyChanged OnDefenseEconomyChanged;

@@ -3,15 +3,19 @@
 #pragma once
 
 #include "CoreMinimal.h"
+
 #include "GameFramework/Actor.h"
+
 #include "DefenseEnemyBase.generated.h"
 
 struct FDamageEvent;
 
 class UStaticMeshComponent;
 class ADefenseGridManager;
+class ADefenseEnemyBase;
 
 DECLARE_MULTICAST_DELEGATE(FOnDefenseEnemyReachedGoal);
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnDefenseEnemyKilled, ADefenseEnemyBase*);
 
 UCLASS()
 class DEFENSE_API ADefenseEnemyBase : public AActor
@@ -25,30 +29,35 @@ public:
 
 	void InitPath(ADefenseGridManager* InGrid);
 	int32 GetTargetTileIndex() const { return CurrentPath.IsValidIndex(PathStep) ? CurrentPath[PathStep] : INDEX_NONE; };
+	double GetKillReward() const { return KillReward; }
 
 
 	FOnDefenseEnemyReachedGoal OnReachedGoal;
+	FOnDefenseEnemyKilled OnKilled;
 
 protected:
 	virtual void BeginPlay() override;
 
-	UPROPERTY(VisibleAnywhere, Category = "Enemy")	
+	UPROPERTY(VisibleAnywhere, Category = "Enemy")
 	TObjectPtr<USceneComponent> Root;
-	UPROPERTY(VisibleAnywhere, Category = "Enemy")	
+	UPROPERTY(VisibleAnywhere, Category = "Enemy")
 	TObjectPtr<UStaticMeshComponent> Body;
 
-	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")	
+	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")
 	TArray<int32> CurrentPath;
-	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")	
+	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")
 	TObjectPtr<ADefenseGridManager> GridManager;
 	int32 PathStep = 1;
-
-	UPROPERTY(EditAnywhere, Category = "Enemy")	
-	float MoveSpeed = 100.0f;
-	UPROPERTY(EditAnywhere, Category = "Enemy")	
-	float MaxHP = 100.0f;
-	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")	
+	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")
 	float CurrentHP = 0.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = "0"))
+	double KillReward = 10.0;
+
+	UPROPERTY(EditAnywhere, Category = "Enemy")
+	float MoveSpeed = 100.0f;
+	UPROPERTY(EditAnywhere, Category = "Enemy")
+	float MaxHP = 100.0f;
 
 private:
 	void HandlePathChanged();

@@ -16,6 +16,10 @@ ADefenseGameMode::ADefenseGameMode() {
 
 void ADefenseGameMode::BeginPlay() {
 	Super::BeginPlay();
+
+	DefenseEconomyRef = GetWorld()->GetSubsystem<UDefenseEconomySubsystem>();
+	checkf(DefenseEconomyRef, TEXT("ADefenseGameMode::BeginPlay / No DefenseEconomySubsystem. Set GameMode Override in World Settings to the Defense GameMode."));
+
 	CurrentLives = StartLives;
 	StartWave();
 }
@@ -36,6 +40,7 @@ void ADefenseGameMode::SpawnEnemy() {
 		AliveEnemies.Add(Enemy);
 
 		Enemy->OnReachedGoal.AddUObject(this, &ADefenseGameMode::HandleEnemyReachedGoal);
+		Enemy->OnKilled.AddUObject(this, &ADefenseGameMode::HandleEnemyKilled);
 		Enemy->OnDestroyed.AddDynamic(this, &ADefenseGameMode::HandleEnemyDestroyed);
 	}
 }
@@ -67,6 +72,10 @@ void ADefenseGameMode::HandleEnemyReachedGoal() {
 	if (CurrentLives <= 0) {
 		EndMatch(EDefenseMatchState::Defeat);
 	}
+}
+
+void ADefenseGameMode::HandleEnemyKilled(ADefenseEnemyBase* Enemy) {
+	DefenseEconomyRef->GrantKillReward(Enemy);
 }
 
 void ADefenseGameMode::HandleEnemyDestroyed(AActor* DestroyedActor) {
@@ -102,13 +111,11 @@ void ADefenseGameMode::EndMatch(EDefenseMatchState Result) {
 	GetWorldTimerManager().ClearTimer(SpawnTimerHandle);
 	UE_LOG(LogTemp, Warning, TEXT("ADefenseGameMode::EndMatch, MatchState: %s"), *UEnum::GetValueAsString(Result));
 
-	UDefenseEconomySubsystem* DefenseEco = GetWorld()->GetSubsystem<UDefenseEconomySubsystem>();
 	UGlobalEconomySubsystem* GlobalEco = GetGameInstance()->GetSubsystem<UGlobalEconomySubsystem>();
-	if (DefenseEco && GlobalEco) {
-		const double GlobalReward = DefenseEco->CalculateSettlementReward(Result);
-		GlobalEco->AddGlobalCurrency(GlobalReward);
-		UE_LOG(LogTemp, Warning, TEXT("ADefenseGameMode::EndMatch / GlobalReward: %f"), GlobalReward);
-	}
+
+	const double GlobalReward = DefenseEconomyRef->CalculateSettlementReward(Result);
+	GlobalEco->AddGlobalCurrency(GlobalReward);
+	UE_LOG(LogTemp, Warning, TEXT("ADefenseGameMode::EndMatch / GlobalReward: %f"), GlobalReward);
 
 	if (ADefensePlayerController* PC = Cast<ADefensePlayerController>(GetWorld()->GetFirstPlayerController())) {
 		PC->HandleMatchEnded(Result);
