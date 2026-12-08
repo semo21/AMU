@@ -50,3 +50,7 @@ bool UDefenseEconomySubsystem::TrySpendCurrency(double Amount) {
 void UDefenseEconomySubsystem::GrantKillReward(const ADefenseEnemyBase* Enemy) {	
 	AddCurrency(Enemy->GetKillReward());
 }
+
+void UDefenseEconomySubsystem::GrantWaveClearReward() {
+	AddCurrency(DefenseEconomySettings->WaveClearReward);
+}

@@ -33,6 +33,7 @@ public:
 	void AddCurrency(double Amount);	
 	bool TrySpendCurrency(double Amount);
 	void GrantKillReward(const ADefenseEnemyBase* Enemy);
+	void GrantWaveClearReward();
 
 	UPROPERTY(BlueprintAssignable, Category="Economy|Defense")
 	FOnDefenseEconomyChanged OnDefenseEconomyChanged;

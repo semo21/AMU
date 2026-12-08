@@ -92,6 +92,8 @@ void ADefenseGameMode::HandleEnemyDestroyed(AActor* DestroyedActor) {
 void ADefenseGameMode::HandleWaveCleared() {
 	if (MatchState != EDefenseMatchState::InProgress) return;
 
+	DefenseEconomyRef->GrantWaveClearReward();
+
 	if (CurrentWave >= MaxWaves) {
 		UE_LOG(LogTemp, Warning, TEXT("ADefenseGameMode::HandleWaveCleared / All waves cleared"));
 		EndMatch(EDefenseMatchState::Victory);
