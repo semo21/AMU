@@ -4,9 +4,12 @@
 #include "Gameplay/GameMode/DefenseGameMode.h"
 #include "Systems/Economy/GlobalEconomySubsystem.h"
 #include "Systems/Economy/DefenseEconomySubsystem.h"
+#include "Systems/UI/DefenseUISubsystem.h"
 #include "Gameplay/Player/DefensePlayerController.h"
 #include "Gameplay/Actors/Defense/DefenseGridManager.h"
 #include "Gameplay/Actors/Defense/DefenseEnemyBase.h"
+
+#include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 
 ADefenseGameMode::ADefenseGameMode() {
@@ -16,6 +19,14 @@ ADefenseGameMode::ADefenseGameMode() {
 
 void ADefenseGameMode::BeginPlay() {
 	Super::BeginPlay();
+
+	auto* DefenseUI = GetWorld()->GetSubsystem<UDefenseUISubsystem>();
+	checkf(DefenseUI, TEXT("ADefenseGameMode::BeginPlay / No DefenseUISubsystem."));
+	
+	DefenseEconomyRef = GetWorld()->GetSubsystem<UDefenseEconomySubsystem>();
+	checkf(DefenseEconomyRef, TEXT("ADefenseGameMode::BeginPlay / No DefenseEconomySubsystem. Set GameMode Override in World Settings to the Defense GameMode."));
+
+	DefenseUI->InitializeHUD();
 	CurrentLives = StartLives;
 	StartWave();
 }
@@ -36,6 +47,7 @@ void ADefenseGameMode::SpawnEnemy() {
 		AliveEnemies.Add(Enemy);
 
 		Enemy->OnReachedGoal.AddUObject(this, &ADefenseGameMode::HandleEnemyReachedGoal);
+		Enemy->OnKilled.AddUObject(this, &ADefenseGameMode::HandleEnemyKilled);
 		Enemy->OnDestroyed.AddDynamic(this, &ADefenseGameMode::HandleEnemyDestroyed);
 	}
 }
@@ -69,6 +81,10 @@ void ADefenseGameMode::HandleEnemyReachedGoal() {
 	}
 }
 
+void ADefenseGameMode::HandleEnemyKilled(ADefenseEnemyBase* Enemy) {
+	DefenseEconomyRef->GrantKillReward(Enemy);
+}
+
 void ADefenseGameMode::HandleEnemyDestroyed(AActor* DestroyedActor) {
 	ADefenseEnemyBase* Enemy = Cast<ADefenseEnemyBase>(DestroyedActor);
 	if (!Enemy) return;
@@ -82,6 +98,8 @@ void ADefenseGameMode::HandleEnemyDestroyed(AActor* DestroyedActor) {
 
 void ADefenseGameMode::HandleWaveCleared() {
 	if (MatchState != EDefenseMatchState::InProgress) return;
+
+	DefenseEconomyRef->GrantWaveClearReward();
 
 	if (CurrentWave >= MaxWaves) {
 		UE_LOG(LogTemp, Warning, TEXT("ADefenseGameMode::HandleWaveCleared / All waves cleared"));
@@ -102,13 +120,11 @@ void ADefenseGameMode::EndMatch(EDefenseMatchState Result) {
 	GetWorldTimerManager().ClearTimer(SpawnTimerHandle);
 	UE_LOG(LogTemp, Warning, TEXT("ADefenseGameMode::EndMatch, MatchState: %s"), *UEnum::GetValueAsString(Result));
 
-	UDefenseEconomySubsystem* DefenseEco = GetWorld()->GetSubsystem<UDefenseEconomySubsystem>();
 	UGlobalEconomySubsystem* GlobalEco = GetGameInstance()->GetSubsystem<UGlobalEconomySubsystem>();
-	if (DefenseEco && GlobalEco) {
-		const double GlobalReward = DefenseEco->CalculateSettlementReward(Result);
-		GlobalEco->AddGlobalCurrency(GlobalReward);
-		UE_LOG(LogTemp, Warning, TEXT("ADefenseGameMode::EndMatch / GlobalReward: %f"), GlobalReward);
-	}
+
+	const double GlobalReward = DefenseEconomyRef->CalculateSettlementReward(Result);
+	GlobalEco->AddGlobalCurrency(GlobalReward);
+	UE_LOG(LogTemp, Warning, TEXT("ADefenseGameMode::EndMatch / GlobalReward: %f"), GlobalReward);
 
 	if (ADefensePlayerController* PC = Cast<ADefensePlayerController>(GetWorld()->GetFirstPlayerController())) {
 		PC->HandleMatchEnded(Result);

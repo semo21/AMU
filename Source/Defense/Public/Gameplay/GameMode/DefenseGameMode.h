@@ -9,6 +9,7 @@
 #include "DefenseGameMode.generated.h"
 
 class ADefenseEnemyBase;
+class UDefenseEconomySubsystem;
 /**
  *
  */
@@ -30,10 +31,14 @@ private:
 	void StartWave();
 	void HandleSpawnTick();
 	void HandleEnemyReachedGoal();
+	void HandleEnemyKilled(ADefenseEnemyBase* Enemy);
 	void HandleWaveCleared();
 	void SpawnEnemy();
 	bool IsWaveCleared() const;	
 	void EndMatch(EDefenseMatchState Result);
+
+	UPROPERTY()
+	TObjectPtr<UDefenseEconomySubsystem> DefenseEconomyRef;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy")
 	TSubclassOf<ADefenseEnemyBase> EnemyClass;

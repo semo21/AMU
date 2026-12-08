@@ -52,8 +52,10 @@ float ADefenseEnemyBase::TakeDamage(float DamageAmount, const FDamageEvent& Dama
 	CurrentHP -= AppliedDamage;
 	UE_LOG(LogTemp, Warning, TEXT("ADefenseEnemyBase::TakeDamage: Remaining HP %f"), CurrentHP);
 
-	if (CurrentHP <= 0.0f) Destroy();
-		
+	if (CurrentHP <= 0.0f) {
+		OnKilled.Broadcast(this);
+		Destroy();
+	}
 	return AppliedDamage;
 }
 

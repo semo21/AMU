@@ -6,10 +6,14 @@
 
 #include "Gameplay/Types/DefenseTypes.h"
 #include "Systems/MyWorldSubsystemBase.h"
+#include "Systems/Economy/Data/DefenseEconomySnapshot.h"
+
 #include "DefenseUISubsystem.generated.h"
 
 class UDefenseUISettings;
 class UDefenseResultWidget;
+class UDefenseEconomySubsystem;
+class UDefenseHUDRootWidget;
 class AMyPlayerController;
 /**
  * 
@@ -21,16 +25,25 @@ class DEFENSE_API UDefenseUISubsystem : public UMyWorldSubsystemBase
 	
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
 
+	void InitializeHUD();
 	void ShowResult(APlayerController* PC, EDefenseMatchState Result);
 
 protected:
 	virtual TSubclassOf<AGameModeBase> GetRequiredGameModeClass() const override;
 
 private:
+	UFUNCTION()
+	void HandleDefenseEconomyChanged(const FDefenseEconomySnapshot& Snapshot);
+
+	UPROPERTY()
+	TObjectPtr<UDefenseEconomySubsystem> DefenseEconomyRef;
+	UPROPERTY()
+	TObjectPtr<UDefenseHUDRootWidget> DefenseRoot;
+
 	UPROPERTY(Config)
 	TSoftObjectPtr<UDefenseUISettings> UISettingsAsset;
-
 	UPROPERTY(Transient)
 	TObjectPtr<UDefenseUISettings> UISettings;
 
