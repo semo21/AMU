@@ -4,9 +4,12 @@
 #include "Gameplay/GameMode/DefenseGameMode.h"
 #include "Systems/Economy/GlobalEconomySubsystem.h"
 #include "Systems/Economy/DefenseEconomySubsystem.h"
+#include "Systems/UI/DefenseUISubsystem.h"
 #include "Gameplay/Player/DefensePlayerController.h"
 #include "Gameplay/Actors/Defense/DefenseGridManager.h"
 #include "Gameplay/Actors/Defense/DefenseEnemyBase.h"
+
+#include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 
 ADefenseGameMode::ADefenseGameMode() {
@@ -17,9 +20,13 @@ ADefenseGameMode::ADefenseGameMode() {
 void ADefenseGameMode::BeginPlay() {
 	Super::BeginPlay();
 
+	auto* DefenseUI = GetWorld()->GetSubsystem<UDefenseUISubsystem>();
+	checkf(DefenseUI, TEXT("ADefenseGameMode::BeginPlay / No DefenseUISubsystem."));
+	
 	DefenseEconomyRef = GetWorld()->GetSubsystem<UDefenseEconomySubsystem>();
 	checkf(DefenseEconomyRef, TEXT("ADefenseGameMode::BeginPlay / No DefenseEconomySubsystem. Set GameMode Override in World Settings to the Defense GameMode."));
 
+	DefenseUI->InitializeHUD();
 	CurrentLives = StartLives;
 	StartWave();
 }
