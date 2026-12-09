@@ -10,6 +10,21 @@
 #include "Algo/Reverse.h"
 #include "EngineUtils.h"
 #include "DrawDebugHelpers.h"
+
+namespace {
+	struct FDefensePathNode { 
+		int32 TileIndex; 
+		float Cost; 
+	};
+
+	struct FDefenseStep{
+		int32 DX;
+		int32 DY;
+		float Cost;
+	};
+}
+
+
 // Sets default values
 ADefenseGridManager::ADefenseGridManager()
 {
@@ -223,4 +238,59 @@ TArray<bool> ADefenseGridManager::GetReachableTiles(int32 FromIndex, int32 Block
 	}
 
 	return Visited;
+}
+
+void ADefenseGridManager::BuildNextWaypoints() {
+	NextWaypoints.Init(INDEX_NONE, Tiles.Num());
+
+	TArray<float> CostSoFar;
+	CostSoFar.Init(TNumericLimits<float>::Max(), Tiles.Num());
+	CostSoFar[GoalTileIndex] = 0.0f;
+
+	const FDefenseStep Steps[8] = {
+		{0, -1,		1.f},
+		{0, 1,		1.f},
+		{-1, 0,		1.f},
+		{1, 0,		1.f},
+		{-1, -1,	1.414f},
+		{-1, 1,		1.414f},
+		{1, -1,		1.414f},
+		{1, 1,		1.414f}
+	};
+
+	auto Cheaper = [](const FDefensePathNode& A, const FDefensePathNode& B) {
+		return A.Cost < B.Cost;
+		};
+
+	TArray<FDefensePathNode> Open;
+	Open.HeapPush({ GoalTileIndex, 0.0f }, Cheaper);
+
+	while (!Open.IsEmpty()) {
+		FDefensePathNode Node;
+		Open.HeapPop(Node, Cheaper);
+
+		if (Node.Cost > CostSoFar[Node.TileIndex]) continue;
+
+		const int32 X = Node.TileIndex % GridWidth;
+		const int32 Y = Node.TileIndex / GridWidth;
+
+		for (const FDefenseStep& Step : Steps) {
+			const int32 NX = X + Step.DX;
+			const int32 NY = Y + Step.DY;
+
+			if (!IsValidCoord(NX, NY)) continue;
+
+			const int32 NeighborIndex = NY * GridWidth + NX;
+
+			float NewCost = CostSoFar[Node.TileIndex] + Step.Cost;
+			if (NewCost < CostSoFar[NeighborIndex] && !Tiles[NeighborIndex].IsOccupied()) {
+				CostSoFar[NeighborIndex] = NewCost;
+				NextWaypoints[NeighborIndex] = Node.TileIndex;
+				Open.HeapPush({ NeighborIndex, NewCost }, Cheaper);
+			}
+		}
+
+		
+	}
+
 }

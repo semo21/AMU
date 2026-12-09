@@ -29,11 +29,13 @@ class DEFENSE_API ADefenseGridManager : public AActor
 public:	
 	// Sets default values for this actor's properties
 	ADefenseGridManager();
+
 	int32 WorldToTileIndex(const FVector& WorldLocation) const;
 	FVector TileIndexToWorld(int32 TileIndex) const;
 	bool CanPlaceTower(int32 TileIndex) const;
 	bool PlaceTower(int32 TileIndex, TSubclassOf<ADefenseTowerBase> TowerClass);
 	TArray<int32> FindPath(int32 StartIndex, int32 GoalIndex, int32 BlockedIndex = INDEX_NONE) const;	
+	
 	FVector GetSpawnLocation() const;
 	const TArray<int32>& GetCurrentPath() const { return CurrentPath; }
 	TArray<int32> FindPathToGoal(int32 FromTile) const;
@@ -62,12 +64,14 @@ protected:
 
 private:
 	bool IsValidCoord(int32 X, int32 Y) const;
+	void BuildNextWaypoints();
 
 	UPROPERTY()
 	TArray<FDefenseTileData> Tiles;
-
 	UPROPERTY()
 	TArray<int32> CurrentPath;
+	UPROPERTY()
+	TArray<int32> NextWaypoints;
 
 	void RecalculatePath();
 	void DrawDebugPath() const;
