@@ -30,6 +30,17 @@
 - 에셋 재저장 후 CoreRedirects 정리 (2026-11-21)
   - 모듈 분리 이후 에셋을 재저장하면 DefaultEngine.ini의 Package / Class / Struct / Enum Redirects 제거 가능
   - ActiveGameNameRedirects 정리 포함
+- Clicker 델리게이트 / 핸들러 이름 정리 (2026-12-04)
+  - `FOnEconomyChanged`, `FOnPassiveIncome` -> 다른 레벨과 같은 규칙으로 레벨 접두어 포함 (예: `FOnClickerEconomyChanged`)
+  - 구독 함수 `OnEconomyChanged`, `OnPassiveIncome` (ClickerUISubsystem) -> `Handle...`로 변경 (`On...`은 델리게이트 이름)
+- Global TrySpendGlobalCurrency의 BlueprintCallable 제거 (2026-12-04)
+  - 재화 변경은 C++에서 소유 시스템을 통해서만, 블루프린트는 읽기만 (Defense Add / TrySpend와 동일)
+
+## 게임플레이
+
+- 적 크기별 경로 모서리 보정 (2026-12-08)
+  - 공유 Theta* 필드는 엄격 규칙(닿으면 막힘) 유지, 각 적이 자기 반경과 타워 실제 충돌 모양으로 꺾이는 지점을 안쪽으로 당김
+  - GridManager가 경유점과 함께 꺾임을 만든 타워 모서리 점을 넘겨줘야 함
 
 ## 세이브 / 재화
 
