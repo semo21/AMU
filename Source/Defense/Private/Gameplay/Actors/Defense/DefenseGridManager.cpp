@@ -280,8 +280,11 @@ void ADefenseGridManager::BuildNextWaypoints() {
 
 			if (!IsValidCoord(NX, NY)) continue;
 
-			const int32 NeighborIndex = NY * GridWidth + NX;
+			// Block diagonal corner-cutting: both side tiles must be free.
+			// For straight steps these are the current tile and the neighbor itself, so the check is harmless.
+			if (Tiles[Y * GridWidth + NX].IsOccupied() || Tiles[NY * GridWidth + X].IsOccupied()) continue;			 
 
+			const int32 NeighborIndex = NY * GridWidth + NX;
 			float NewCost = CostSoFar[Node.TileIndex] + Step.Cost;
 			if (NewCost < CostSoFar[NeighborIndex] && !Tiles[NeighborIndex].IsOccupied()) {
 				CostSoFar[NeighborIndex] = NewCost;
@@ -289,8 +292,5 @@ void ADefenseGridManager::BuildNextWaypoints() {
 				Open.HeapPush({ NeighborIndex, NewCost }, Cheaper);
 			}
 		}
-
-		
 	}
-
 }
