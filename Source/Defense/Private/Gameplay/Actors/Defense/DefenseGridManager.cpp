@@ -8,6 +8,7 @@
 #include "Systems/Economy/DefenseEconomySubsystem.h"
 
 #include "EngineUtils.h"
+#include "DrawDebugHelpers.h"
 
 namespace {
 	struct FDefensePathNode { 
@@ -32,6 +33,7 @@ void ADefenseGridManager::PostInitializeComponents() {
 	Super::PostInitializeComponents();
 	Tiles.SetNum(GridWidth * GridHeight);
 	BuildNextWaypoints();
+	DrawDebugField();
 }
 
 bool ADefenseGridManager::IsValidCoord(int32 X, int32 Y) const {
@@ -105,6 +107,7 @@ bool ADefenseGridManager::PlaceTower(int32 TileIndex, TSubclassOf<ADefenseTowerB
 
 	Tiles[TileIndex].PlacedTower = Tower;
 	BuildNextWaypoints();
+	DrawDebugField();
 	return true;
 }
 
@@ -206,5 +209,18 @@ void ADefenseGridManager::BuildNextWaypoints() {
 				Open.HeapPush({ NeighborIndex, NewCost }, Cheaper);
 			}
 		}
+	}
+}
+
+void ADefenseGridManager::DrawDebugField() const {
+	if (!bDrawDebugField) return;
+	FlushPersistentDebugLines(GetWorld());
+
+	for (int32 i = 0; i < NextWaypoints.Num(); ++i) {
+		if (NextWaypoints[i] == INDEX_NONE) continue;
+
+		const FVector From = TileIndexToWorld(i) + FVector(0, 0, 50);
+		const FVector To = TileIndexToWorld(NextWaypoints[i]) + FVector(0, 0, 50);
+		DrawDebugDirectionalArrow(GetWorld(), From, To, 50.0f, FColor::Green, true, -1.0f, 0, 5.0f);
 	}
 }

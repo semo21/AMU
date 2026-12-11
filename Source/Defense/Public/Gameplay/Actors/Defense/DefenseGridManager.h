@@ -36,7 +36,6 @@ public:
 	int32 GetNextWaypoint(int32 TileIndex) const { return NextWaypoints.IsValidIndex(TileIndex) ? NextWaypoints[TileIndex] : INDEX_NONE; }
 	
 protected:
-	// Called when the game starts or when spawned
 	virtual void PostInitializeComponents() override;
 
 	UPROPERTY(EditAnywhere, Category="Grid")
@@ -57,11 +56,14 @@ protected:
 private:
 	bool IsValidCoord(int32 X, int32 Y) const;
 	void BuildNextWaypoints();
+	TArray<bool> GetReachableTiles(int32 FromIndex, int32 BlockedIndex = INDEX_NONE) const;
+	void DrawDebugField() const;
 
 	UPROPERTY()
 	TArray<FDefenseTileData> Tiles;
 	UPROPERTY()
 	TArray<int32> NextWaypoints;
+	UPROPERTY(EditAnywhere, Category="Debug")
+	bool bDrawDebugField = true;
 
-	TArray<bool> GetReachableTiles(int32 FromIndex, int32 BlockedIndex = INDEX_NONE) const;
 };
