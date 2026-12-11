@@ -19,8 +19,6 @@ struct FDefenseTileData {
 	bool IsOccupied() const { return PlacedTower != nullptr; }
 };
 
-DECLARE_MULTICAST_DELEGATE(FOnDefensePathChanged);
-
 UCLASS()
 class DEFENSE_API ADefenseGridManager : public AActor
 {
@@ -34,17 +32,11 @@ public:
 	FVector TileIndexToWorld(int32 TileIndex) const;
 	bool CanPlaceTower(int32 TileIndex) const;
 	bool PlaceTower(int32 TileIndex, TSubclassOf<ADefenseTowerBase> TowerClass);
-	TArray<int32> FindPath(int32 StartIndex, int32 GoalIndex, int32 BlockedIndex = INDEX_NONE) const;	
-	
 	FVector GetSpawnLocation() const;
-	const TArray<int32>& GetCurrentPath() const { return CurrentPath; }
-	TArray<int32> FindPathToGoal(int32 FromTile) const;
-
-	FOnDefensePathChanged OnPathChanged;
+	int32 GetNextWaypoint(int32 TileIndex) const { return NextWaypoints.IsValidIndex(TileIndex) ? NextWaypoints[TileIndex] : INDEX_NONE; }
 	
 protected:
 	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
 	virtual void PostInitializeComponents() override;
 
 	UPROPERTY(EditAnywhere, Category="Grid")
@@ -69,11 +61,7 @@ private:
 	UPROPERTY()
 	TArray<FDefenseTileData> Tiles;
 	UPROPERTY()
-	TArray<int32> CurrentPath;
-	UPROPERTY()
 	TArray<int32> NextWaypoints;
 
-	void RecalculatePath();
-	void DrawDebugPath() const;
 	TArray<bool> GetReachableTiles(int32 FromIndex, int32 BlockedIndex = INDEX_NONE) const;
 };

@@ -28,9 +28,8 @@ public:
 	virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
 	void InitPath(ADefenseGridManager* InGrid);
-	int32 GetTargetTileIndex() const { return CurrentPath.IsValidIndex(PathStep) ? CurrentPath[PathStep] : INDEX_NONE; };
+	int32 GetTargetTileIndex() const { return TargetTileIndex; }
 	double GetKillReward() const { return KillReward; }
-
 
 	FOnDefenseEnemyReachedGoal OnReachedGoal;
 	FOnDefenseEnemyKilled OnKilled;
@@ -44,10 +43,9 @@ protected:
 	TObjectPtr<UStaticMeshComponent> Body;
 
 	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")
-	TArray<int32> CurrentPath;
-	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")
 	TObjectPtr<ADefenseGridManager> GridManager;
-	int32 PathStep = 1;
+	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")
+	int32 TargetTileIndex = INDEX_NONE;
 	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")
 	float CurrentHP = 0.0f;
 
@@ -57,8 +55,5 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Enemy")
 	float MoveSpeed = 100.0f;
 	UPROPERTY(EditAnywhere, Category = "Enemy")
-	float MaxHP = 100.0f;
-
-private:
-	void HandlePathChanged();
+	float MaxHP = 100.0f;	
 };

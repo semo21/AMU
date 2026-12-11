@@ -16,33 +16,41 @@ ADefenseEnemyBase::ADefenseEnemyBase()
 
 	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
 	Body->SetupAttachment(Root);
-
 }
 
 // Called when the game starts or when spawned
-void ADefenseEnemyBase::BeginPlay()
-{
+void ADefenseEnemyBase::BeginPlay(){
 	Super::BeginPlay();
-	CurrentHP = MaxHP;
-	
+	CurrentHP = MaxHP;	
 }
 
 // Called every frame
-void ADefenseEnemyBase::Tick(float DeltaTime)
-{
+void ADefenseEnemyBase::Tick(float DeltaTime){
 	Super::Tick(DeltaTime);
 
 	if (!GridManager) return;	
-	if (PathStep >= CurrentPath.Num()) { 
-		OnReachedGoal.Broadcast();
-		Destroy();
-		return;
-	}
-	FVector Target = GridManager->TileIndexToWorld(CurrentPath[PathStep]);
-	const FVector NewLocation = FMath::VInterpConstantTo(GetActorLocation(), Target, DeltaTime, MoveSpeed);
-	SetActorLocation(NewLocation);
-	if (FVector::Dist(NewLocation, Target) < 1.0f) ++PathStep;
 	
+	double Budget = MoveSpeed * DeltaTime;
+
+	while (Budget > 0) {
+		const FVector TargetPos = GridManager->TileIndexToWorld(TargetTileIndex);
+		const double Dist = FVector::Dist(GetActorLocation(), TargetPos);
+
+		if (Budget >= Dist) {
+			SetActorLocation(TargetPos);
+			Budget -= Dist;
+			TargetTileIndex = GridManager->GetNextWaypoint(TargetTileIndex);
+			if (TargetTileIndex == INDEX_NONE) {
+				OnReachedGoal.Broadcast();
+				Destroy();
+				return;
+			}			
+		}
+		else {
+			SetActorLocation(GetActorLocation() + (TargetPos - GetActorLocation()).GetSafeNormal() * Budget);
+			Budget = 0;
+		}
+	}
 }
 
 float ADefenseEnemyBase::TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) {
@@ -62,21 +70,7 @@ float ADefenseEnemyBase::TakeDamage(float DamageAmount, const FDamageEvent& Dama
 void ADefenseEnemyBase::InitPath(ADefenseGridManager* InGrid) {
 	if (!InGrid) return;
 	GridManager = InGrid;
-	CurrentPath = InGrid->GetCurrentPath();
-	PathStep = 1;	
-
-	GridManager->OnPathChanged.AddUObject(this, &ADefenseEnemyBase::HandlePathChanged);
-
-}
-
-void ADefenseEnemyBase::HandlePathChanged() {
-	if (!GridManager || !CurrentPath.IsValidIndex(PathStep)) return;
-	TArray<int32> NewPath = GridManager->FindPathToGoal(CurrentPath[PathStep]);
-
-	if (NewPath.IsEmpty()) {
-		return;
-	}
-
-	CurrentPath = NewPath;
-	PathStep = 0;
+		
+	const int32 StartIndex = GridManager->WorldToTileIndex(GetActorLocation());
+	TargetTileIndex = GridManager->GetNextWaypoint(StartIndex);
 }
