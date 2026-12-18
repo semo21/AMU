@@ -202,10 +202,20 @@ void ADefenseGridManager::BuildNextWaypoints() {
 			if (Tiles[Y * GridWidth + NX].IsOccupied() || Tiles[NY * GridWidth + X].IsOccupied()) continue;			 
 
 			const int32 NeighborIndex = NY * GridWidth + NX;
+
+			int32 Target = Node.TileIndex;
 			float NewCost = CostSoFar[Node.TileIndex] + Step.Cost;
+
+			// Theta*: if the neighbor can see Node's parent, skip Node and point straight at the parent.
+			const int32 Parent = NextWaypoints[Node.TileIndex];
+			if (Parent != INDEX_NONE && HasLineOfSight(NeighborIndex, Parent)) {
+				Target = Parent;
+				NewCost = CostSoFar[Parent] + FVector2D::Distance(FVector2D(NX, NY), FVector2D(Parent % GridWidth, Parent / GridWidth));
+			}
+
 			if (NewCost < CostSoFar[NeighborIndex] && !Tiles[NeighborIndex].IsOccupied()) {
 				CostSoFar[NeighborIndex] = NewCost;
-				NextWaypoints[NeighborIndex] = Node.TileIndex;
+				NextWaypoints[NeighborIndex] = Target;
 				Open.HeapPush({ NeighborIndex, NewCost }, Cheaper);
 			}
 		}
