@@ -212,6 +212,40 @@ void ADefenseGridManager::BuildNextWaypoints() {
 	}
 }
 
+bool ADefenseGridManager::HasLineOfSight(int32 FromIndex, int32 ToIndex) const {
+	const int32 AX = FromIndex % GridWidth,	AY = FromIndex / GridWidth;
+	const int32 BX = ToIndex % GridWidth,	BY = ToIndex / GridWidth;
+
+	const int32 DX = FMath::Abs(BX - AX), StepX = FMath::Sign(BX - AX);
+	const int32 DY = FMath::Abs(BY - AY), StepY = FMath::Sign(BY - AY);
+
+	int32 X = AX, Y = AY;
+	int32 NextH = DX, NextV = DY;
+	
+	while (X != BX || Y != BY) {
+		if (NextV == NextH) {
+			if (Tiles[Y*GridWidth + X+StepX].IsOccupied() || Tiles[(Y+StepY)*GridWidth + X].IsOccupied()) {
+				return false;
+			}
+			X += StepX, Y += StepY;
+			NextH += 2 * DX, NextV += 2 * DY;
+		}
+		else if (NextV < NextH) {
+			X += StepX;
+			NextV += 2 * DY;
+		}
+		else {
+			Y += StepY;
+			NextH += 2 * DX;
+		}
+
+		if (Tiles[Y * GridWidth + X].IsOccupied()) {
+			return false;
+		}
+	}
+	return true;
+}
+
 void ADefenseGridManager::DrawDebugField() const {
 	if (!bDrawDebugField) return;
 	FlushPersistentDebugLines(GetWorld());

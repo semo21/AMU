@@ -56,6 +56,7 @@ protected:
 private:
 	bool IsValidCoord(int32 X, int32 Y) const;
 	void BuildNextWaypoints();
+	bool HasLineOfSight(int32 FromIndex, int32 ToIndex) const;
 	TArray<bool> GetReachableTiles(int32 FromIndex, int32 BlockedIndex = INDEX_NONE) const;
 	void DrawDebugField() const;
 
