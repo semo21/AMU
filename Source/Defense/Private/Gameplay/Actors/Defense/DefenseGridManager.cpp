@@ -107,7 +107,8 @@ bool ADefenseGridManager::PlaceTower(int32 TileIndex, TSubclassOf<ADefenseTowerB
 
 	Tiles[TileIndex].PlacedTower = Tower;
 	BuildNextWaypoints();
-	DrawDebugField();
+	OnFieldChanged.Broadcast();
+	DrawDebugField();	
 	return true;
 }
 

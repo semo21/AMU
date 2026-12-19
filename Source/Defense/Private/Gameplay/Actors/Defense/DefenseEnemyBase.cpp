@@ -24,6 +24,13 @@ void ADefenseEnemyBase::BeginPlay(){
 	CurrentHP = MaxHP;	
 }
 
+void ADefenseEnemyBase::EndPlay(EEndPlayReason::Type EndPlayReason) {
+	if (GridManager) {
+		GridManager->OnFieldChanged.RemoveAll(this);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
 // Called every frame
 void ADefenseEnemyBase::Tick(float DeltaTime){
 	Super::Tick(DeltaTime);
@@ -70,7 +77,12 @@ float ADefenseEnemyBase::TakeDamage(float DamageAmount, const FDamageEvent& Dama
 void ADefenseEnemyBase::InitPath(ADefenseGridManager* InGrid) {
 	if (!InGrid) return;
 	GridManager = InGrid;
-		
+	
+	GridManager->OnFieldChanged.AddUObject(this, &ADefenseEnemyBase::HandleFieldChanged);
 	const int32 StartIndex = GridManager->WorldToTileIndex(GetActorLocation());
 	TargetTileIndex = GridManager->GetNextWaypoint(StartIndex);
+}
+
+void ADefenseEnemyBase::HandleFieldChanged() {	
+	TargetTileIndex = GridManager->WorldToTileIndex(GetActorLocation());
 }

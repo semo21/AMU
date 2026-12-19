@@ -36,6 +36,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 	UPROPERTY(VisibleAnywhere, Category = "Enemy")
 	TObjectPtr<USceneComponent> Root;
@@ -56,4 +57,7 @@ protected:
 	float MoveSpeed = 100.0f;
 	UPROPERTY(EditAnywhere, Category = "Enemy")
 	float MaxHP = 100.0f;	
+
+private:
+	void HandleFieldChanged();
 };

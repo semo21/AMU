@@ -9,6 +9,8 @@
 
 class ADefenseTowerBase;
 
+DECLARE_MULTICAST_DELEGATE(FOnDefenseFieldChanged);
+
 USTRUCT()
 struct FDefenseTileData {
 	GENERATED_BODY()
@@ -34,6 +36,8 @@ public:
 	bool PlaceTower(int32 TileIndex, TSubclassOf<ADefenseTowerBase> TowerClass);
 	FVector GetSpawnLocation() const;
 	int32 GetNextWaypoint(int32 TileIndex) const { return NextWaypoints.IsValidIndex(TileIndex) ? NextWaypoints[TileIndex] : INDEX_NONE; }
+
+	FOnDefenseFieldChanged OnFieldChanged;
 	
 protected:
 	virtual void PostInitializeComponents() override;
