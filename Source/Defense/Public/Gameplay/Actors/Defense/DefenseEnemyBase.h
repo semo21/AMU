@@ -48,6 +48,8 @@ protected:
 	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")
 	int32 TargetTileIndex = INDEX_NONE;
 	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")
+	int32 SegmentStartTileIndex = INDEX_NONE;
+	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")
 	float CurrentHP = 0.0f;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = "0"))

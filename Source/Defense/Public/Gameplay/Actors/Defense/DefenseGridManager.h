@@ -36,6 +36,7 @@ public:
 	bool PlaceTower(int32 TileIndex, TSubclassOf<ADefenseTowerBase> TowerClass);
 	FVector GetSpawnLocation() const;
 	int32 GetNextWaypoint(int32 TileIndex) const { return NextWaypoints.IsValidIndex(TileIndex) ? NextWaypoints[TileIndex] : INDEX_NONE; }
+	bool HasLineOfSight(int32 FromIndex, int32 ToIndex) const;
 
 	FOnDefenseFieldChanged OnFieldChanged;
 	
@@ -60,7 +61,6 @@ protected:
 private:
 	bool IsValidCoord(int32 X, int32 Y) const;
 	void BuildNextWaypoints();
-	bool HasLineOfSight(int32 FromIndex, int32 ToIndex) const;
 	TArray<bool> GetReachableTiles(int32 FromIndex, int32 BlockedIndex = INDEX_NONE) const;
 	void DrawDebugField() const;
 

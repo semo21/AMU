@@ -224,6 +224,7 @@ void ADefenseGridManager::BuildNextWaypoints() {
 }
 
 bool ADefenseGridManager::HasLineOfSight(int32 FromIndex, int32 ToIndex) const {
+	if (!Tiles.IsValidIndex(FromIndex) || !Tiles.IsValidIndex(ToIndex)) return false;
 	const int32 AX = FromIndex % GridWidth,	AY = FromIndex / GridWidth;
 	const int32 BX = ToIndex % GridWidth,	BY = ToIndex / GridWidth;
 

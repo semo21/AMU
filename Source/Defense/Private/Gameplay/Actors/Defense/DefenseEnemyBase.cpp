@@ -46,6 +46,7 @@ void ADefenseEnemyBase::Tick(float DeltaTime){
 		if (Budget >= Dist) {
 			SetActorLocation(TargetPos);
 			Budget -= Dist;
+			SegmentStartTileIndex = TargetTileIndex;
 			TargetTileIndex = GridManager->GetNextWaypoint(TargetTileIndex);
 			if (TargetTileIndex == INDEX_NONE) {
 				OnReachedGoal.Broadcast();
@@ -80,9 +81,16 @@ void ADefenseEnemyBase::InitPath(ADefenseGridManager* InGrid) {
 	
 	GridManager->OnFieldChanged.AddUObject(this, &ADefenseEnemyBase::HandleFieldChanged);
 	const int32 StartIndex = GridManager->WorldToTileIndex(GetActorLocation());
+	SegmentStartTileIndex = StartIndex;
 	TargetTileIndex = GridManager->GetNextWaypoint(StartIndex);
 }
 
-void ADefenseEnemyBase::HandleFieldChanged() {	
-	TargetTileIndex = GridManager->WorldToTileIndex(GetActorLocation());
+void ADefenseEnemyBase::HandleFieldChanged() {
+	if (GridManager->HasLineOfSight(SegmentStartTileIndex, TargetTileIndex)) {
+		return;
+	}
+
+	const int32 StandingTile = GridManager->WorldToTileIndex(GetActorLocation());
+	SegmentStartTileIndex = StandingTile;
+	TargetTileIndex = StandingTile;
 }
