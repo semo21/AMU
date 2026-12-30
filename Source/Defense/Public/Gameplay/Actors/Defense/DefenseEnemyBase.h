@@ -28,7 +28,6 @@ public:
 	virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
 	void InitPath(ADefenseGridManager* InGrid);
-	int32 GetTargetTileIndex() const { return TargetTileIndex; }
 	double GetKillReward() const { return KillReward; }
 
 	FOnDefenseEnemyReachedGoal OnReachedGoal;

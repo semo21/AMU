@@ -76,11 +76,10 @@ bool ADefenseGridManager::CanPlaceTower(int32 TileIndex) const {
 	if (!Reachable.IsValidIndex(SpawnTileIndex) || !Reachable[SpawnTileIndex]) return false;	
 
 	for (TActorIterator<ADefenseEnemyBase> It(GetWorld()); It; ++It) {
-		const int32 TargetTile = It->GetTargetTileIndex();
 		const int32 StandingTile = WorldToTileIndex(It->GetActorLocation());
 
-		if (TileIndex == TargetTile || TileIndex == StandingTile) return false;
-		if (TargetTile != INDEX_NONE && !Reachable[TargetTile]) return false;
+		if (TileIndex == StandingTile) return false;
+		if (!Reachable[StandingTile]) return false;
 	}
 
 	return true;
